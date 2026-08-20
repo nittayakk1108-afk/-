@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carnet de Phrases — สมุดวลีฝรั่งเศส</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=Caveat:wght@500;600&display=swap');
+
+  :root{
+    --paper:#F1E9D8;
+    --paper-dark:#E6DBC4;
+    --ink:#22283B;
+    --ink-soft:#4A5066;
+    --stamp-red:#B3453D;
+    --sage:#707C5C;
+    --pencil:#8B8270;
+    --marker:#EFC24A;
+    --card-bg:#FBF7EE;
+    --line: rgba(34,40,59,0.14);
+    --good:#5C7A4F;
+    --bad:#B3453D;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at top left, rgba(255,255,255,0.4), transparent 60%),
+      var(--paper);
+    background-attachment:fixed;
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    padding:0 0 60px 0;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(34,40,59,0.035) 28px);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  header{
+    position:relative;
+    padding:40px 24px 20px;
+    text-align:center;
+    z-index:1;
+  }
+  .eyebrow{
+    font-family:'Caveat',cursive;
+    font-size:22px;
+    color:var(--stamp-red);
+    transform:rotate(-2deg);
+    display:inline-block;
+    margin-bottom:2px;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:clamp(30px,7.5vw,46px);
+    margin:0 0 6px;
+    letter-spacing:-0.01em;
+  }
+  h1 em{
+    font-style:italic;
+    font-weight:400;
+    color:var(--stamp-red);
+  }
+  .subtitle{
+    font-size:14px;
+    color:var(--ink-soft);
+    max-width:440px;
+    margin:0 auto;
+    line-height:1.6;
+  }
+
+  /* Mode switch */
+  .mode-switch{
+    position:relative; z-index:1;
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    margin:18px auto 8px;
+    padding:0 16px;
+  }
+  .mode-btn{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:14px;
+    padding:10px 20px;
+    border-radius:999px;
+    border:1.5px solid var(--ink);
+    background:transparent;
+    color:var(--ink);
+    cursor:pointer;
+    transition:background .15s, color .15s;
+  }
+  .mode-btn.active{
+    background:var(--ink);
+    color:var(--paper);
+  }
+
+  /* Notebook tabs */
+  .tabs{
+    position:relative;
+    z-index:1;
+    display:flex;
+    gap:6px;
+    padding:0 16px;
+    overflow-x:auto;
+    max-width:680px;
+    margin:14px auto 4px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .tab{
+    flex:0 0 auto;
+    font-family:'Fraunces',serif;
+    font-size:13.5px;
+    font-weight:600;
+    background:var(--paper-dark);
+    color:var(--ink-soft);
+    border:none;
+    padding:11px 14px 9px;
+    border-radius:10px 10px 0 0;
+    cursor:pointer;
+    position:relative;
+    transition:background .2s, color .2s, transform .15s;
+    white-space:nowrap;
+  }
+  .tab .th{
+    display:block;
+    font-family:'Inter',sans-serif;
+    font-weight:500;
+    font-size:10.5px;
+    color:var(--pencil);
+    margin-top:2px;
+  }
+  .tab.active{
+    background:var(--card-bg);
+    color:var(--stamp-red);
+    transform:translateY(-2px);
+    box-shadow:0 -2px 0 var(--stamp-red) inset;
+  }
+  .tab.active .th{color:var(--stamp-red); opacity:0.75;}
+
+  main{
+    max-width:680px;
+    margin:0 auto;
+    padding:0 16px;
+    position:relative;
+    z-index:1;
+  }
+
+  .card-stack{
+    background:var(--card-bg);
+    border-radius:4px 14px 14px 14px;
+    padding:22px 18px 26px;
+    box-shadow:0 1px 2px rgba(34,40,59,0.06), 0 8px 24px rgba(34,40,59,0.08);
+    min-height:120px;
+  }
+
+  .phrase-card{
+    display:flex;
+    align-items:flex-start;
+    gap:14px;
+    padding:14px 4px;
+    border-bottom:1px solid var(--line);
+  }
+  .phrase-card:last-child{border-bottom:none;}
+
+  .play-btn{
+    flex:0 0 auto;
+    width:40px;height:40px;
+    border-radius:50%;
+    border:1.5px solid var(--ink);
+    background:transparent;
+    color:var(--ink);
+    font-size:15px;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:background .15s, color .15s, transform .1s;
+    margin-top:2px;
+  }
+  .play-btn:hover{background:var(--ink); color:var(--paper);}
+  .play-btn:active{transform:scale(0.92);}
+  .play-btn.playing{background:var(--stamp-red); border-color:var(--stamp-red); color:#fff;}
+
+  .phrase-body{flex:1; min-width:0;}
+  .fr-row{display:flex; align-items:baseline; gap:9px; flex-wrap:wrap;}
+  .fr{
+    font-family:'Fraunces',serif;
+    font-size:19px;
+    font-weight:600;
+    color:var(--ink);
+  }
+  .level-stamp{
+    font-family:'Inter',sans-serif;
+    font-size:9.5px;
+    font-weight:600;
+    letter-spacing:0.06em;
+    color:var(--sage);
+    border:1px solid var(--sage);
+    padding:1px 6px;
+    border-radius:3px;
+    transform:rotate(-3deg);
+    display:inline-block;
+  }
+  .phon{
+    font-family:'Caveat',cursive;
+    font-size:18px;
+    color:var(--stamp-red);
+    margin-top:2px;
+  }
+  .th-mean{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-top:3px;
+    line-height:1.5;
+  }
+
+  /* Écriture / writing practice */
+  .practice-wrap{
+    background:var(--card-bg);
+    border-radius:4px 14px 14px 14px;
+    padding:26px 22px 28px;
+    box-shadow:0 1px 2px rgba(34,40,59,0.06), 0 8px 24px rgba(34,40,59,0.08);
+    text-align:center;
+  }
+  .score{
+    font-family:'Inter',sans-serif;
+    font-size:12px;
+    color:var(--pencil);
+    letter-spacing:0.03em;
+    margin-bottom:18px;
+  }
+  .score b{color:var(--good);}
+  .prompt-label{
+    font-family:'Inter',sans-serif;
+    font-size:11px;
+    color:var(--pencil);
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  .prompt-th{
+    font-size:22px;
+    font-weight:600;
+    color:var(--ink);
+    margin-bottom:4px;
+  }
+  .prompt-hint{
+    font-family:'Caveat',cursive;
+    font-size:16px;
+    color:var(--pencil);
+    margin-bottom:20px;
+  }
+  .answer-input{
+    width:100%;
+    max-width:420px;
+    font-family:'Fraunces',serif;
+    font-size:19px;
+    padding:12px 14px;
+    border-radius:8px;
+    border:1.5px solid var(--line);
+    background:#fff;
+    color:var(--ink);
+    outline:none;
+    text-align:center;
+    transition:border-color .15s;
+  }
+  .answer-input:focus{border-color:var(--ink);}
+  .answer-input.correct{border-color:var(--good); background:#F2F6EF;}
+  .answer-input.incorrect{border-color:var(--bad); background:#FBEEEC;}
+
+  .feedback{
+    min-height:52px;
+    margin-top:14px;
+    font-size:14px;
+  }
+  .feedback .fb-good{color:var(--good); font-weight:600;}
+  .feedback .fb-bad{color:var(--bad); font-weight:600;}
+  .feedback .correct-answer{
+    font-family:'Fraunces',serif;
+    font-size:17px;
+    color:var(--ink);
+    margin-top:4px;
+  }
+
+  .practice-btns{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    margin-top:20px;
+    flex-wrap:wrap;
+  }
+  .pbtn{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:13.5px;
+    padding:11px 20px;
+    border-radius:8px;
+    border:1.5px solid var(--ink);
+    background:var(--ink);
+    color:var(--paper);
+    cursor:pointer;
+    transition:opacity .15s, transform .1s;
+  }
+  .pbtn.secondary{background:transparent; color:var(--ink);}
+  .pbtn:active{transform:scale(0.96);}
+  .pbtn:disabled{opacity:0.4; cursor:default;}
+
+  footer{
+    text-align:center;
+    margin-top:36px;
+    font-family:'Caveat',cursive;
+    font-size:16px;
+    color:var(--pencil);
+    position:relative;
+    z-index:1;
+  }
+
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important;} }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="eyebrow">carnet de voyage</span>
+  <h1>Phrases du <em>Quotidien</em></h1>
+  <p class="subtitle">สมุดวลี + ฝึกเขียนภาษาฝรั่งเศส ระดับ A1–A2</p>
+</header>
+
+<div class="mode-switch" id="modeSwitch">
+  <button class="mode-btn active" data-mode="browse">📖 Carnet</button>
+  <button class="mode-btn" data-mode="practice">✏️ Entraînement</button>
+</div>
+
+<nav class="tabs" id="tabs"></nav>
+
+<main>
+  <div class="card-stack" id="cardStack"></div>
+  <div class="practice-wrap" id="practiceWrap" style="display:none;">
+    <div class="score">คะแนน: <b id="scoreCorrect">0</b> / <span id="scoreTotal">0</span></div>
+    <div class="prompt-label" id="promptCategory">หมวด</div>
+    <div class="prompt-th" id="promptTh">...</div>
+    <div class="prompt-hint" id="promptHint">แตะ 🔊 เพื่อฟังคำใบ้เสียง</div>
+    <input type="text" class="answer-input" id="answerInput" placeholder="พิมพ์คำตอบเป็นภาษาฝรั่งเศส..." autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="feedback" id="feedback"></div>
+    <div class="practice-btns">
+      <button class="pbtn" id="checkBtn">ตรวจคำตอบ</button>
+      <button class="pbtn secondary" id="skipBtn">ข้าม</button>
+    </div>
+  </div>
+</main>
+
+<footer>à bientôt ! 🇫🇷</footer>
+
+<script>
+const data = {
+  greet: {
+    label: "Salutations", th: "ทักทาย",
+    phrases: [
+      {fr:"Bonjour !", phon:"บงชูร์", th:"สวัสดี (เช้าถึงบ่าย)", level:"A1"},
+      {fr:"Bonsoir !", phon:"บงซัวร์", th:"สวัสดีตอนเย็น", level:"A1"},
+      {fr:"Salut !", phon:"ซาลู", th:"หวัดดี (ไม่ทางการ)", level:"A1"},
+      {fr:"Comment ça va ?", phon:"กอมมอง ซาวา", th:"เป็นอย่างไรบ้าง", level:"A1"},
+      {fr:"Ça va bien, merci.", phon:"ซาวา เบียง แมร์ซี", th:"สบายดี ขอบคุณ", level:"A1"},
+      {fr:"Enchanté(e).", phon:"ออนชองเต", th:"ยินดีที่ได้รู้จัก", level:"A2"},
+      {fr:"Quoi de neuf ?", phon:"กัว เดอ เนิฟ", th:"มีอะไรใหม่ๆ ไหม", level:"A2"},
+    ]
+  },
+  bye: {
+    label: "Adieux", th: "บอกลา",
+    phrases: [
+      {fr:"Au revoir !", phon:"โอ เรอวัวร์", th:"ลาก่อน", level:"A1"},
+      {fr:"À bientôt !", phon:"อา เบียงโต", th:"แล้วเจอกันเร็วๆ นี้", level:"A1"},
+      {fr:"À demain !", phon:"อา เดอแมง", th:"พรุ่งนี้เจอกัน", level:"A1"},
+      {fr:"Bonne journée !", phon:"บอน ฌูร์เน", th:"ขอให้มีวันที่ดี", level:"A1"},
+      {fr:"Bonne nuit !", phon:"บอน นุย", th:"ราตรีสวัสดิ์", level:"A1"},
+      {fr:"Passe une bonne soirée !", phon:"ปาส อูน บอน ซัวเร", th:"ขอให้มีค่ำคืนที่ดี", level:"A2"},
+    ]
+  },
+  daily: {
+    label: "Quotidien", th: "ชีวิตประจำวัน",
+    phrases: [
+      {fr:"Comment tu t'appelles ?", phon:"กอมมอง ตู ตาแปล", th:"คุณชื่ออะไร", level:"A1"},
+      {fr:"Je m'appelle...", phon:"เฌอ มาแปล", th:"ฉันชื่อ...", level:"A1"},
+      {fr:"Je ne comprends pas.", phon:"เฌอ เนอ กงพรอง ปา", th:"ฉันไม่เข้าใจ", level:"A1"},
+      {fr:"Pouvez-vous répéter, s'il vous plaît ?", phon:"ปูเว วู เรเปเต ซิล วู เปล", th:"กรุณาพูดอีกครั้ง", level:"A2"},
+      {fr:"Où sont les toilettes ?", phon:"อู ซง เล ตัวแลต", th:"ห้องน้ำอยู่ที่ไหน", level:"A1"},
+      {fr:"Combien ça coûte ?", phon:"กงเบียง ซา กูต", th:"ราคาเท่าไหร่", level:"A2"},
+      {fr:"Je voudrais...", phon:"เฌอ วูเดร", th:"ฉันต้องการ...", level:"A2"},
+      {fr:"Excusez-moi.", phon:"เอ็กสกูเซ มัว", th:"ขอโทษ (เรียกความสนใจ)", level:"A1"},
+      {fr:"Je suis désolé(e).", phon:"เฌอ ซุย เดโซเล", th:"ฉันขอโทษ", level:"A1"},
+      {fr:"D'accord.", phon:"ดากอร์", th:"ตกลง/โอเค", level:"A1"},
+    ]
+  },
+  thanks: {
+    label: "Remerciements", th: "ขอบคุณ",
+    phrases: [
+      {fr:"Merci.", phon:"แมร์ซี", th:"ขอบคุณ", level:"A1"},
+      {fr:"Merci beaucoup.", phon:"แมร์ซี โบกู", th:"ขอบคุณมาก", level:"A1"},
+      {fr:"De rien.", phon:"เดอ เรียง", th:"ไม่เป็นไร (ตอบขอบคุณ)", level:"A1"},
+      {fr:"Je vous en prie.", phon:"เฌอ วูซองปรี", th:"ยินดี (แบบทางการ)", level:"A2"},
+      {fr:"C'est très gentil.", phon:"เซ เทร ฌองตี", th:"ใจดีมากเลย", level:"A2"},
+      {fr:"Avec plaisir.", phon:"อาเวก แปลซีร์", th:"ด้วยความยินดี", level:"A2"},
+    ]
+  },
+  verbes: {
+    label: "Verbes", th: "คำกริยา",
+    phrases: [
+      {fr:"être", phon:"แอทเทรอ", th:"เป็น/อยู่", level:"A1"},
+      {fr:"avoir", phon:"อาวัวร์", th:"มี", level:"A1"},
+      {fr:"aller", phon:"อาเล", th:"ไป", level:"A1"},
+      {fr:"faire", phon:"แฟร์", th:"ทำ", level:"A1"},
+      {fr:"manger", phon:"มองเช", th:"กิน", level:"A1"},
+      {fr:"boire", phon:"บัวร์", th:"ดื่ม", level:"A1"},
+      {fr:"aimer", phon:"เอเม", th:"ชอบ/รัก", level:"A1"},
+      {fr:"vouloir", phon:"วูลัวร์", th:"ต้องการ/อยาก", level:"A2"},
+      {fr:"pouvoir", phon:"ปูวัวร์", th:"สามารถ", level:"A2"},
+      {fr:"savoir", phon:"ซาวัวร์", th:"รู้", level:"A2"},
+      {fr:"habiter", phon:"อาบิเต", th:"อาศัยอยู่", level:"A1"},
+      {fr:"parler", phon:"ปาร์เล", th:"พูด", level:"A1"},
+    ]
+  },
+  nourriture: {
+    label: "Nourriture", th: "อาหาร",
+    phrases: [
+      {fr:"le pain", phon:"เลอ แปง", th:"ขนมปัง", level:"A1"},
+      {fr:"l'eau", phon:"โล", th:"น้ำ", level:"A1"},
+      {fr:"le café", phon:"เลอ กาเฟ", th:"กาแฟ", level:"A1"},
+      {fr:"le riz", phon:"เลอ รี", th:"ข้าว", level:"A1"},
+      {fr:"la viande", phon:"ลา เวียนด", th:"เนื้อสัตว์", level:"A2"},
+      {fr:"le poisson", phon:"เลอ ปัวซง", th:"ปลา", level:"A2"},
+      {fr:"le fruit", phon:"เลอ ฟรุย", th:"ผลไม้", level:"A1"},
+      {fr:"le légume", phon:"เลอ เลกูม", th:"ผัก", level:"A2"},
+      {fr:"sucré(e)", phon:"ซูเคร", th:"หวาน", level:"A1"},
+      {fr:"salé(e)", phon:"ซาเล", th:"เค็ม", level:"A1"},
+      {fr:"épicé(e)", phon:"เอปิเซ", th:"เผ็ด", level:"A2"},
+    ]
+  },
+  nombres: {
+    label: "Nombres", th: "ตัวเลข",
+    phrases: [
+      {fr:"un", phon:"แอง", th:"หนึ่ง (1)", level:"A1"},
+      {fr:"deux", phon:"เดอ", th:"สอง (2)", level:"A1"},
+      {fr:"trois", phon:"ทรัว", th:"สาม (3)", level:"A1"},
+      {fr:"quatre", phon:"กาทร์", th:"สี่ (4)", level:"A1"},
+      {fr:"cinq", phon:"แซงก์", th:"ห้า (5)", level:"A1"},
+      {fr:"six", phon:"ซิส", th:"หก (6)", level:"A1"},
+      {fr:"dix", phon:"ดิส", th:"สิบ (10)", level:"A1"},
+      {fr:"vingt", phon:"แวง", th:"ยี่สิบ (20)", level:"A2"},
+    ]
+  },
+  temps: {
+    label: "Temps", th: "เวลา/วัน",
+    phrases: [
+      {fr:"aujourd'hui", phon:"โอฌูร์ดุย", th:"วันนี้", level:"A1"},
+      {fr:"demain", phon:"เดอแมง", th:"พรุ่งนี้", level:"A1"},
+      {fr:"hier", phon:"เอียร์", th:"เมื่อวาน", level:"A1"},
+      {fr:"le matin", phon:"เลอ มาแตง", th:"ตอนเช้า", level:"A1"},
+      {fr:"le soir", phon:"เลอ ซัวร์", th:"ตอนเย็น", level:"A1"},
+      {fr:"lundi", phon:"เลิงดี", th:"วันจันทร์", level:"A2"},
+      {fr:"la semaine", phon:"ลา เซอแมน", th:"สัปดาห์", level:"A2"},
+    ]
+  },
+  feelings: {
+    label: "Sentiments", th: "ความรู้สึก",
+    phrases: [
+      {fr:"content(e)", phon:"กงตอง(ต)", th:"ดีใจ/พอใจ", level:"A1"},
+      {fr:"fatigué(e)", phon:"ฟาตีเก", th:"เหนื่อย", level:"A1"},
+      {fr:"triste", phon:"ทริสต์", th:"เศร้า", level:"A1"},
+      {fr:"occupé(e)", phon:"โอกูเป", th:"ยุ่ง", level:"A2"},
+      {fr:"heureux/heureuse", phon:"เออเรอ/เออเริส", th:"มีความสุข", level:"A2"},
+      {fr:"faim", phon:"แฟง", th:"หิว (avoir faim)", level:"A2"},
+    ]
+  }
+};
+
+let currentKey = 'greet';
+let mode = 'browse';
+
+const tabsEl = document.getElementById('tabs');
+const stackEl = document.getElementById('cardStack');
+const practiceWrap = document.getElementById('practiceWrap');
+const modeSwitch = document.getElementById('modeSwitch');
+
+function renderTabs(){
+  tabsEl.innerHTML = '';
+  Object.keys(data).forEach(key=>{
+    const t = data[key];
+    const btn = document.createElement('button');
+    btn.className = 'tab' + (key===currentKey ? ' active':'');
+    btn.innerHTML = t.label + '<span class="th">' + t.th + '</span>';
+    btn.onclick = ()=>{ currentKey = key; renderTabs(); renderCards(); };
+    tabsEl.appendChild(btn);
+  });
+}
+
+function speak(text, btn){
+  if(!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'fr-FR';
+  utter.rate = 0.9;
+  const voices = window.speechSynthesis.getVoices();
+  const frVoice = voices.find(v=>v.lang && v.lang.startsWith('fr'));
+  if(frVoice) utter.voice = frVoice;
+  if(btn){
+    btn.classList.add('playing');
+    utter.onend = ()=> btn.classList.remove('playing');
+    utter.onerror = ()=> btn.classList.remove('playing');
+  }
+  window.speechSynthesis.speak(utter);
+}
+
+function renderCards(){
+  const t = data[currentKey];
+  stackEl.innerHTML = '';
+  t.phrases.forEach(p=>{
+    const card = document.createElement('div');
+    card.className = 'phrase-card';
+    card.innerHTML = `
+      <button class="play-btn" aria-label="ฟังเสียง ${p.fr}">🔊</button>
+      <div class="phrase-body">
+        <div class="fr-row">
+          <span class="fr">${p.fr}</span>
+          <span class="level-stamp">${p.level}</span>
+        </div>
+        <div class="phon">${p.phon}</div>
+        <div class="th-mean">${p.th}</div>
+      </div>
+    `;
+    const btn = card.querySelector('.play-btn');
+    btn.onclick = ()=> speak(p.fr, btn);
+    stackEl.appendChild(card);
+  });
+}
+
+/* ---------- Écriture / Practice mode ---------- */
+let allItems = [];
+Object.keys(data).forEach(key=>{
+  data[key].phrases.forEach(p=>{
+    allItems.push({...p, category:data[key].label, categoryTh:data[key].th});
+  });
+});
+
+let scoreCorrect = 0, scoreTotal = 0, currentItem = null, answered = false;
+
+const promptCategory = document.getElementById('promptCategory');
+const promptTh = document.getElementById('promptTh');
+const promptHint = document.getElementById('promptHint');
+const answerInput = document.getElementById('answerInput');
+const feedback = document.getElementById('feedback');
+const checkBtn = document.getElementById('checkBtn');
+const skipBtn = document.getElementById('skipBtn');
+const scoreCorrectEl = document.getElementById('scoreCorrect');
+const scoreTotalEl = document.getElementById('scoreTotal');
+
+function normalize(str){
+  return str
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'') // strip accents
+    .replace(/[.!?,'’()]/g,'')
+    .replace(/\s+/g,' ')
+    .replace(/^(le |la |les |l')/,'')
+    .trim();
+}
+
+function nextItem(){
+  answered = false;
+  answerInput.value = '';
+  answerInput.className = 'answer-input';
+  feedback.innerHTML = '';
+  currentItem = allItems[Math.floor(Math.random()*allItems.length)];
+  promptCategory.textContent = currentItem.category + ' · ' + currentItem.categoryTh;
+  promptTh.textContent = currentItem.th;
+  promptHint.textContent = 'คำใบ้การอ่าน: ' + currentItem.phon;
+  answerInput.focus();
+}
+
+function checkAnswer(){
+  if(answered){ nextItem(); return; }
+  const userVal = answerInput.value.trim();
+  if(!userVal) return;
+  answered = true;
+  scoreTotal++;
+  const isCorrect = normalize(userVal) === normalize(currentItem.fr);
+  if(isCorrect){
+    scoreCorrect++;
+    answerInput.classList.add('correct');
+    feedback.innerHTML = '<div class="fb-good">ถูกต้อง ✓</div>';
+  } else {
+    answerInput.classList.add('incorrect');
+    feedback.innerHTML = '<div class="fb-bad">ยังไม่ถูก ✗</div><div class="correct-answer">'+currentItem.fr+'</div>';
+  }
+  scoreCorrectEl.textContent = scoreCorrect;
+  scoreTotalEl.textContent = scoreTotal;
+  checkBtn.textContent = 'ข้อถัดไป';
+}
+
+checkBtn.onclick = checkAnswer;
+skipBtn.onclick = nextItem;
+answerInput.addEventListener('keydown', e=>{
+  if(e.key === 'Enter') checkAnswer();
+});
+
+function setMode(newMode){
+  mode = newMode;
+  document.querySelectorAll('.mode-btn').forEach(b=>{
+    b.classList.toggle('active', b.dataset.mode === mode);
+  });
+  if(mode === 'browse'){
+    tabsEl.style.display = 'flex';
+    document.getElementById('cardStack').style.display = 'block';
+    practiceWrap.style.display = 'none';
+  } else {
+    tabsEl.style.display = 'none';
+    document.getElementById('cardStack').style.display = 'none';
+    practiceWrap.style.display = 'block';
+    checkBtn.textContent = 'ตรวจคำตอบ';
+    nextItem();
+  }
+}
+
+modeSwitch.addEventListener('click', e=>{
+  const btn = e.target.closest('.mode-btn');
+  if(btn) setMode(btn.dataset.mode);
+});
+
+if('speechSynthesis' in window){ window.speechSynthesis.onvoiceschanged = ()=>{}; }
+
+renderTabs();
+renderCards();
+</script>
+
+</body>
+</html>
